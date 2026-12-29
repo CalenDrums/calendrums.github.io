@@ -2405,6 +2405,14 @@ Object.assign(I18N.fr,{fb_mail:"Le bouton ouvre votre messagerie avec le message
 Object.assign(I18N.de,{fb_mail:"Der Button öffnet deine E-Mail-App mit der Nachricht, bereit zum Senden an {e}.",cl_0_13_0_1:"Funktioniert offline, und Feedback wird per E-Mail gesendet."});
 Object.assign(I18N.zh,{fb_mail:"点击按钮会打开你的邮件应用，消息已准备好发送至 {e}。",cl_0_13_0_1:"可离线使用，建议通过电子邮件发送。"});
 Object.assign(I18N.ja,{fb_mail:"ボタンを押すとメールアプリが開き、{e} 宛てのメッセージがすぐ送れる状態になります。",cl_0_13_0_1:"オフラインで使えるようになり、ご意見はメールで送れます。"});
+Object.assign(I18N.es,{cl_0_13_1_1:"Los planes Pro y Full ya no muestran precio provisorio."});
+Object.assign(I18N.en,{cl_0_13_1_1:"Pro and Full plans no longer show a placeholder price."});
+Object.assign(I18N.it,{cl_0_13_1_1:"I piani Pro e Full non mostrano più un prezzo provvisorio."});
+Object.assign(I18N.pt,{cl_0_13_1_1:"Os planos Pro e Full não mostram mais preço provisório."});
+Object.assign(I18N.fr,{cl_0_13_1_1:"Les formules Pro et Full n'affichent plus de prix provisoire."});
+Object.assign(I18N.de,{cl_0_13_1_1:"Pro und Full zeigen keinen vorläufigen Preis mehr."});
+Object.assign(I18N.zh,{cl_0_13_1_1:"Pro 和 Full 方案不再显示暂定价格。"});
+Object.assign(I18N.ja,{cl_0_13_1_1:"Pro と Full のプランに仮の価格を表示しないようにしました。"});
 
 </script>
 <script>
@@ -2583,9 +2591,10 @@ const Metro={ctx:null,on:false,bpm:80,beats:4,sub:1,accent:true,next:0,step:0,ti
 </script>
 <script>
 "use strict";
-const APP_VERSION="0.13.0";
+const APP_VERSION="0.13.1";
 // Registro de versiones: cada versión lista claves de texto traducidas en I18N (cl_<versión>_<n>)
 const CHANGELOG=[
+  {v:"0.13.1",date:"2026-12-29",items:1},
   {v:"0.13.0",date:"2026-12-29",items:1},
   {v:"0.12.0",date:"2026-12-29",items:1},
   {v:"0.11.0",date:"2026-10-22",items:1},
@@ -2607,6 +2616,7 @@ const INST_COL={music:"#2E3A8C",drums:"#B0661A",guitar:"#B23A48",piano:"#2F7D4F"
 const dn=id=>id&&id[0]==="@"?t("x_"+id.slice(1).replace(".","_")):id; // nombre visible de un ejercicio
 // Plan efectivo: durante la prueba gratuita de 14 días, Free funciona como Pro
 const TRIAL_DAYS=14;
+const SHOW_PRICES=false; // precios y selector mensual/anual ocultos hasta definirlos
 const trialLeft=()=>S.set.trialEnd?Math.ceil((S.set.trialEnd-Date.now())/864e5):0;
 const planId=()=>S.set.plan==="free"&&trialLeft()>0?"pro":S.set.plan;
 const PLANS={
@@ -3207,9 +3217,9 @@ function renderSet(){
     full:["pf_full_1","pf_full_2","pf_full_5","pf_full_sync"]};
   const price=p=>p.id==="free"?t("price_free"):t("price_tbd")+" "+t(bill==="year"?"per_year":"per_month");
   const tl=trialLeft();
-  $("#plans").innerHTML=`<div class="row" style="grid-column:1/-1"><div class="seg" id="billSeg"><button type="button" data-b="month" aria-pressed="${bill==="month"}">${esc(t("bill_month"))}</button><button type="button" data-b="year" aria-pressed="${bill==="year"}">${esc(t("bill_year"))}</button></div></div>`
+  $("#plans").innerHTML=(SHOW_PRICES?`<div class="row" style="grid-column:1/-1"><div class="seg" id="billSeg"><button type="button" data-b="month" aria-pressed="${bill==="month"}">${esc(t("bill_month"))}</button><button type="button" data-b="year" aria-pressed="${bill==="year"}">${esc(t("bill_year"))}</button></div></div>`:"")
    +(S.set.plan==="free"&&tl>0?`<div class="notice" style="grid-column:1/-1"><span>${esc(tn("trial_left",tl))}</span></div>`:"")
-   +Object.values(PLANS).map(p=>`<div class="plan${p.id===cur?" cur":""}"><div class="row"><span class="pn">${p.name}</span><span class="spacer"></span><span class="muted" style="font-weight:700;font-size:14px">${esc(price(p))}</span></div>
+   +Object.values(PLANS).map(p=>`<div class="plan${p.id===cur?" cur":""}"><div class="row"><span class="pn">${p.name}</span><span class="spacer"></span><span class="muted" style="font-weight:700;font-size:14px">${p.id==="free"?esc(price(p)):""}</span></div>
     <ul>${FEATS[p.id].filter(Boolean).map(k=>`<li>${esc(t(k))}</li>`).join("")}</ul>
     <div class="row">${p.id===cur?`<span class="chip" style="color:var(--accent)">${esc(t("current_plan"))}</span>`:`<button type="button" class="btn sm" data-plan="${p.id}">${esc(t("try_plan",{p:p.name}))}</button>`}
       ${p.id==="pro"&&S.set.plan==="free"&&!S.set.trialEnd?`<button type="button" class="btn sm primary" id="trialBtn">${esc(t("trial_btn"))}</button>`:""}</div></div>`).join("")
